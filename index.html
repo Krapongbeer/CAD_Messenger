@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SmartCAD-Messenger Dashboard & Management System</title>
+<title>SmartCAD-DocSignMessenger Dashboard & Management System</title>
 <!-- Chart.js and Supabase SDK -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1479,7 +1479,7 @@ tr:hover td { background: var(--cmu-purple-bg); }
 <!-- AUTH PAGE (GOOGLE OAUTH ONLY) -->
 <div id="auth-page">
   <div class="auth-box">
-    <div class="auth-logo"><span class="brand-title">SmartCAD<em>-Messenger</em></span></div>
+    <div class="auth-logo"><span class="brand-title">SmartCAD<em>-DocSignMessenger</em></span></div>
     <div class="auth-sub">ระบบติดตามส่งเอกสาร/จดหมาย/พัสดุ<br><span class="auth-sub-bracket">(กองบริหารงานกลาง สำนักงานมหาวิทยาลัย)</span></div>
     
     <div style="background:var(--cmu-purple-subtle);border-left:3px solid var(--cmu-purple);padding:10px 12px;border-radius:8px;font-size:12px;color:var(--text-main);margin-bottom:20px;line-height:1.5">
@@ -1570,7 +1570,7 @@ tr:hover td { background: var(--cmu-purple-bg); }
 <!-- MAIN APP -->
 <div id="app">
   <div class="topbar">
-    <div class="t-logo"><span class="brand-title">SmartCAD<em>-Messenger</em></span><span id="role-lbl" class="role-tag">CMU</span></div>
+    <div class="t-logo"><span class="brand-title">SmartCAD<em>-DocSignMessenger</em></span><span id="role-lbl" class="role-tag">CMU</span></div>
     <div class="t-spacer"></div>
     
     <!-- Theme Selector -->
@@ -2842,7 +2842,7 @@ async function renderReportPreview() {
     const pendingCount = totalCount - completedCount;
 
     const nowStr = formatThaiFullDate(new Date()) + " เวลา " + new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.";
-    const authorName = (ME && (ME.fullname || ME.username)) ? `${ME.fullname || ME.username} (${ME.email || ''})` : 'ผู้ดูแลระบบ SmartCAD-Messenger';
+    const authorName = (ME && (ME.fullname || ME.username)) ? `${ME.fullname || ME.username} (${ME.email || ''})` : 'ผู้ดูแลระบบ SmartCAD-DocSignMessenger';
 
     const tableRows = finalRecords.length > 0
       ? finalRecords.map((r, idx) => {
@@ -2868,7 +2868,7 @@ async function renderReportPreview() {
       <div class="report-header">
         <div>
           <div class="report-title">📋 รายงานสรุปการรับ-ส่ง เอกสาร/จดหมาย/พัสดุ</div>
-          <div class="report-subtitle">ระบบบริหารจัดการพัสดุ SmartCAD-Messenger (มหาวิทยาลัยเชียงใหม่)</div>
+          <div class="report-subtitle">ระบบบริหารจัดการพัสดุ SmartCAD-DocSignMessenger (มหาวิทยาลัยเชียงใหม่)</div>
         </div>
         <div class="report-meta">
           <div><strong>ขอบเขต:</strong> ${filterDesc}</div>

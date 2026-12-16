@@ -2,30 +2,48 @@ name: Keep Supabase Alive
 
 on:
   schedule:
-    # Run every day at 04:00 UTC (11:00 AM Bangkok Time)
-    - cron: '0 4 * * *'
+    # Run twice daily at 04:00 UTC and 16:00 UTC (11:00 AM and 11:00 PM Bangkok Time)
+    - cron: '0 4,16 * * *'
   workflow_dispatch: # Allows manual trigger from GitHub Actions UI
 
 jobs:
   ping-supabase:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase Database & GAS Webhook
+      - name: Ping Supabase REST API, Auth Health & GAS Keep-Alive
         run: |
           echo "=== 1. Ping Supabase REST API directly ==="
-          SUPABASE_HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+          SUPABASE_RESP=$(curl -sS -w "\n%{http_code}" \
             -H "apikey: sb_publishable_KI23ZdXEfUqImxTslnAJ3w_RrMwHDWM" \
-            -H "Authorization: Bearer sb_publishable_KI23ZdXEfUqImxTslnAJ3w_RrMwHDWM" \
             "https://chtxxyrupftpoiooggvh.supabase.co/rest/v1/records?select=id&limit=1")
-          echo "Supabase Response HTTP Status: $SUPABASE_HTTP_STATUS"
-          
-          echo "=== 2. Ping Google Apps Script Sync Webhook ==="
-          GAS_HTTP_STATUS=$(curl -s -L -o /dev/null -w "%{http_code}" \
-            "https://script.google.com/macros/s/AKfycbxsWdBWCoOlld6ihTfx-F6RxxUe7EeL2E0sPxAEIHIzEi-Ap3KhIL4f5FoYGKjlkJZSRA/exec?action=sync")
-          echo "GAS Webhook Response HTTP Status: $GAS_HTTP_STATUS"
+          SUPABASE_HTTP_STATUS=$(printf '%s\n' "$SUPABASE_RESP" | tail -n1)
+          SUPABASE_BODY=$(printf '%s\n' "$SUPABASE_RESP" | sed '$d')
+          echo "Supabase REST HTTP Status: $SUPABASE_HTTP_STATUS"
+          echo "Supabase REST Body: $SUPABASE_BODY"
 
-          if [ "$SUPABASE_HTTP_STATUS" -eq 200 ] || [ "$SUPABASE_HTTP_STATUS" -eq 204 ]; then
-            echo "✅ Supabase is active and pinged successfully!"
-          else
-            echo "⚠️ Warning: Received HTTP Status $SUPABASE_HTTP_STATUS"
+          echo "=== 2. Ping Supabase Auth Health ==="
+          AUTH_HTTP_STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
+            -H "apikey: sb_publishable_KI23ZdXEfUqImxTslnAJ3w_RrMwHDWM" \
+            "https://chtxxyrupftpoiooggvh.supabase.co/auth/v1/health")
+          echo "Supabase Auth Health Status: $AUTH_HTTP_STATUS"
+
+          echo "=== 3. Call Google Apps Script DB Keep-Alive Heartbeat ==="
+          GAS_KA_RESP=$(curl -sS -L "https://script.google.com/macros/s/AKfycbxsWdBWCoOlld6ihTfx-F6RxxUe7EeL2E0sPxAEIHIzEi-Ap3KhIL4f5FoYGKjlkJZSRA/exec?action=keepalive")
+          echo "GAS Keep-Alive Response: $GAS_KA_RESP"
+
+          echo "=== 4. Trigger Google Apps Script Incremental Sync ==="
+          GAS_SYNC_STATUS=$(curl -sS -L -o /dev/null -w "%{http_code}" \
+            "https://script.google.com/macros/s/AKfycbxsWdBWCoOlld6ihTfx-F6RxxUe7EeL2E0sPxAEIHIzEi-Ap3KhIL4f5FoYGKjlkJZSRA/exec?action=sync")
+          echo "GAS Sync HTTP Status: $GAS_SYNC_STATUS"
+
+          GAS_KA_OK=false
+          if printf '%s' "$GAS_KA_RESP" | grep -qE '"ok"[[:space:]]*:[[:space:]]*true|"status"[[:space:]]*:[[:space:]]*"ok"'; then
+            GAS_KA_OK=true
           fi
+
+          if [ "$SUPABASE_HTTP_STATUS" -ne 200 ] && [ "$SUPABASE_HTTP_STATUS" -ne 204 ] && [ "$GAS_KA_OK" != "true" ]; then
+            echo "❌ Error: Supabase REST returned $SUPABASE_HTTP_STATUS and GAS Keep-Alive did not succeed."
+            exit 1
+          fi
+
+          echo "✅ Supabase keep-alive completed successfully!"

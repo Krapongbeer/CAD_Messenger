@@ -30,12 +30,12 @@ jobs:
           echo "Supabase Auth Health Status: $AUTH_HTTP_STATUS"
 
           echo "=== 3. Call Google Apps Script DB Keep-Alive Heartbeat ==="
-          GAS_KA_RESP=$(curl -sS -L "https://script.google.com/macros/s/AKfycbxsWdBWCoOlld6ihTfx-F6RxxUe7EeL2E0sPxAEIHIzEi-Ap3KhIL4f5FoYGKjlkJZSRA/exec?action=keepalive" || true)
+          GAS_KA_RESP=$(curl -sS -L "https://script.google.com/macros/s/AKfycbzfdw_3D-cfvefq7w2t3SCfnCugmbg2pOdp6qoqMGp-6--g46nlbgCWhR5tLfvcei2JQw/exec?action=keepalive" || true)
           echo "GAS Keep-Alive Response: $GAS_KA_RESP"
 
           echo "=== 4. Trigger Google Apps Script Incremental Sync ==="
           GAS_SYNC_STATUS=$(curl -sS -L -o /dev/null -w "%{http_code}" \
-            "https://script.google.com/macros/s/AKfycbxsWdBWCoOlld6ihTfx-F6RxxUe7EeL2E0sPxAEIHIzEi-Ap3KhIL4f5FoYGKjlkJZSRA/exec?action=sync" || true)
+            "https://script.google.com/macros/s/AKfycbzfdw_3D-cfvefq7w2t3SCfnCugmbg2pOdp6qoqMGp-6--g46nlbgCWhR5tLfvcei2JQw/exec?action=sync" || true)
           GAS_SYNC_STATUS="${GAS_SYNC_STATUS:-000}"
           echo "GAS Sync HTTP Status: $GAS_SYNC_STATUS"
 
